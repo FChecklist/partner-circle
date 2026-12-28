@@ -58,6 +58,18 @@ export function nullMailer() {
   return { outbox, async send(m) { outbox.push(m); return { queued: false }; } };
 }
 
+/**
+ * Owner rule of 2 Dec 2026: every e-mail shows the Devanagari mark at its very top, in the text part and in the HTML part
+ * (top centre, 6px bold). The message is escaped for HTML, so nothing a person typed is ever read as markup.
+ */
+function markedMail(body) {
+  const safe = body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return {
+    text: `\u0967\u0969\u096f\n\n${body}`,
+    html: `<!doctype html><html><body><div class="mark139 notranslate" lang="hi" translate="no" style="text-align:center;font-size:6px;font-weight:700;line-height:1">\u0967\u0969\u096f</div><div style="white-space:pre-wrap;font-family:sans-serif">${safe}</div></body></html>`,
+  };
+}
+
 export function resendMailer({ apiKey, from, fetchImpl }) {
   if (!apiKey || !from) throw new HttpError(500, 'server_misconfigured', 'Resend is not configured');
   return {
@@ -65,7 +77,7 @@ export function resendMailer({ apiKey, from, fetchImpl }) {
       const res = await fetchImpl('https://api.resend.com/emails', {
         method: 'POST',
         headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], subject, text }),
+        body: JSON.stringify({ from, to: [to], subject, ...markedMail(text) }),
       });
       if (!res.ok) throw new HttpError(502, 'mail_failed', `mail provider returned ${res.status}`);
       return { queued: true };

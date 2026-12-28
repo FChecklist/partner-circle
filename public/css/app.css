@@ -31,3 +31,5 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .foot{font-size:11px;color:#6a7580;text-align:center;padding:16px 14px 30px}
 .role{display:block;text-decoration:none;color:inherit}.role:hover{border-color:var(--teal)}
 @media(min-width:600px){main{padding:18px}}
+/* Owner rule of 2 Dec 2026: the small Devanagari mark, top centre of the page. */
+.mark139{display:block;margin:0;padding:1px 0;text-align:center;line-height:1;font-size:6px;font-weight:700;color:#0B2A6B;background:#fff}

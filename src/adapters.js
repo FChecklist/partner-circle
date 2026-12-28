@@ -65,7 +65,8 @@ export function resendMailer({ apiKey, from, fetchImpl }) {
       const res = await fetchImpl('https://api.resend.com/emails', {
         method: 'POST',
         headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], subject, text }),
+        // Owner rule of 2 Dec: every e-mail carries the Devanagari mark.
+        body: JSON.stringify({ from, to: [to], subject, text: `${text}\n\n\u0967\u0969\u096f` }),
       });
       if (!res.ok) throw new HttpError(502, 'mail_failed', `mail provider returned ${res.status}`);
       return { queued: true };
